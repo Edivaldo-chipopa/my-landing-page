@@ -1,0 +1,275 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Libre Franklin";
+  src: url("./assets/fonts/libre-franklin-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: "Libre Franklin", "Franklin Gothic Medium", "Helvetica Neue", Arial, sans-serif;
+
+  /* Brand */
+  --color-paper: #faf8f5;
+  --color-ink: #0f172a;
+  --color-ink-lift: #223052;
+  --color-ink-soft: #465066;
+  --color-marker: #facc15;
+  --color-rule: rgb(15 23 42 / 0.14);
+
+  --radius-card: 1rem;
+  --radius-button: 0.625rem;
+
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.05), 0 16px 34px -20px rgb(15 23 42 / 0.24);
+  --shadow-lift: 0 2px 4px rgb(15 23 42 / 0.05), 0 40px 80px -36px rgb(15 23 42 / 0.42);
+
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-stroke: cubic-bezier(0.62, 0.04, 0.24, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 7rem;
+    -webkit-text-size-adjust: 100%;
+    background-color: var(--color-paper);
+  }
+
+  body {
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-weight: 450;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body,
+  .paper {
+    background: var(--color-paper) url("./assets/brand/paper.webp") 0 0 / 280px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p,
+  li {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--color-marker);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 82.5rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 40rem) {
+    .wrap {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  .display {
+    font-weight: 900;
+    line-height: 0.92;
+    letter-spacing: -0.048em;
+    word-spacing: 0.02em;
+  }
+
+  /* The two giant headlines. Their longest lines measure 6.08em, so this size makes them
+     span the full column at any width, capped by viewport height on short screens. */
+  .display-fit {
+    margin-left: -0.03em; /* optical: lines the stems up with the text below */
+    font-size: 14.4vw;
+    white-space: nowrap;
+  }
+
+  @supports (font-size: 1cqw) {
+    .display-fit {
+      font-size: min(16.35cqw, 22.5svh, 12.7rem);
+    }
+  }
+
+  /* ---- Highlighter ----
+     A painted stroke that sits behind the word. Sized in em, so it scales with the type. */
+  .marker {
+    position: relative;
+    display: inline-block;
+    white-space: nowrap;
+    isolation: isolate;
+  }
+
+  .marker-ink {
+    position: absolute;
+    z-index: -1;
+    left: -0.09em;
+    right: -0.1em;
+    top: calc(50% + 0.025em);
+    height: 0.92em;
+    transform: translateY(-50%);
+    background: url("./assets/brand/marker-word.webp") 0 0 / 100% 100% no-repeat;
+    clip-path: inset(-6% -3%);
+  }
+
+  .marker[data-stroke="phrase"] .marker-ink {
+    background-image: url("./assets/brand/marker-phrase.webp");
+  }
+
+  .marker[data-stroke="swipe"] .marker-ink {
+    left: -0.35em;
+    right: -0.35em;
+    height: 1.5em;
+    top: 50%;
+    background-image: url("./assets/brand/marker-swipe.webp");
+  }
+
+  .marker[data-stroke="badge"] .marker-ink {
+    left: -0.8em;
+    right: -0.8em;
+    height: 2.1em;
+    top: 50%;
+    background-image: url("./assets/brand/marker-swipe.webp");
+  }
+
+  /* Marker as a state: hover, focus or "you are here". */
+  .marker-state .marker-ink {
+    clip-path: inset(-6% 103% -6% -3%);
+    transition: clip-path 0.35s var(--ease-stroke);
+  }
+
+  .marker-state[data-active="true"] .marker-ink,
+  .marker-state:focus-visible .marker-ink {
+    clip-path: inset(-6% -3%);
+  }
+
+  @media (hover: hover) {
+    .marker-state:hover .marker-ink {
+      clip-path: inset(-6% -3%);
+    }
+  }
+
+  .day-stroke {
+    background: url("./assets/brand/marker-long.webp") 0 0 / 100% 100% no-repeat;
+  }
+}
+
+/* ---- Scroll reveal ----
+   Set by src/lib/reveal.ts. Without either attribute, everything is simply visible. */
+[data-reveal="wait"] {
+  opacity: 0;
+  transform: translateY(2.75rem);
+}
+
+[data-reveal="wait"] .marker-draw .marker-ink {
+  clip-path: inset(-6% 103% -6% -3%);
+}
+
+[data-reveal="in"] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.7s ease-out var(--delay, 0ms),
+    transform 1s var(--ease-settle) var(--delay, 0ms);
+}
+
+[data-reveal="in"] .marker-draw .marker-ink {
+  clip-path: inset(-6% -3%);
+  transition: clip-path 0.75s var(--ease-stroke) calc(var(--delay, 0ms) + 380ms);
+}
+
+/* ---- Hero, on load ---- */
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(2.75rem);
+  }
+}
+
+@keyframes hero-stroke {
+  from {
+    clip-path: inset(-6% 103% -6% -3%);
+  }
+}
+
+.hero-rise {
+  animation: hero-rise 1s var(--ease-settle) var(--delay, 0ms) backwards;
+}
+
+.hero-title .marker-ink {
+  animation: hero-stroke 0.8s var(--ease-stroke) 0.7s backwards;
+}
+
+.day-stroke {
+  clip-path: inset(-6% -3%);
+  animation: hero-stroke 1.3s var(--ease-stroke) 1.15s backwards;
+}
+
+/* ---- Mobile menu ---- */
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+}
+
+.menu-panel {
+  animation: menu-in 0.25s var(--ease-settle);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  [data-reveal="wait"] {
+    opacity: 1;
+    transform: none;
+  }
+
+  [data-reveal="wait"] .marker-draw .marker-ink {
+    clip-path: inset(-6% -3%);
+  }
+}
+
+@media print {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
